@@ -66,6 +66,19 @@ pub(crate) struct Kept {
     /// The session's context window learned from model metadata, where usage reports don't carry one.
     #[serde(default)]
     pub context_window: Option<u64>,
+    /// The session's modes as the agent listed them, whether the bot's mode was set on it, and its Fast mode option:
+    /// the agent lists them only as a session opens, so the next host holds them as this one did. A record without
+    /// them (an older host's) leaves the session's modes unread (`Conn::modes_unread`).
+    #[serde(default)]
+    pub modes: Option<codync_agent::modes::Modes>,
+    #[serde(default)]
+    pub mode_set: bool,
+    /// The bot's mode `mode_set` was true of: a bot the next host starts in another mode (a change that didn't reach
+    /// this actor, `chat::work::align_threads`) gets that one set on the session before its next turn.
+    #[serde(default)]
+    pub bot_mode: Option<String>,
+    #[serde(default)]
+    pub fast_option: Option<Value>,
 }
 
 /// The text or thought the agent was streaming into an entry, which its next chunk goes on.
@@ -309,6 +322,10 @@ mod tests {
             background: Vec::new(),
             automatic_handoff_carried: false,
             context_window: None,
+            modes: None,
+            mode_set: false,
+            bot_mode: None,
+            fast_option: None,
         }
     }
 
